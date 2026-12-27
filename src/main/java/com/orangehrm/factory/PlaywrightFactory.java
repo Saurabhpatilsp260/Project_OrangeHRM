@@ -186,7 +186,7 @@ public final class PlaywrightFactory {
         }
 
         BrowserType browserType = resolveBrowserType(playwright, browserName);
-        boolean headless = ConfigReader.getBoolean("headless", false);
+        boolean headless = ConfigReader.getBoolean("headless", true);
         double slowMo = ConfigReader.getDouble("slow.mo", 0);
 
         BrowserType.LaunchOptions launchOptions = new BrowserType.LaunchOptions()
