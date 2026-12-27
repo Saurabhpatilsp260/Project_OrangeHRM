@@ -24,6 +24,7 @@ pipeline {
            archiveArtifacts artifacts: '**/target/surefire-reports/*.xml', allowEmptyArchive: true
            archiveArtifacts artifacts: '**/test-output/**', allowEmptyArchive: true
            archiveArtifacts artifacts: '**/screenshots/**', allowEmptyArchive: true
+           archiveArtifacts artifacts: 'reports/*.html', allowEmptyArchive: true
            testNG(
                reportFilenamePattern: '**/testng-results.xml',
                escapeTestDescp: true,
@@ -32,5 +33,6 @@ pipeline {
            )
        }
    }
+
 
 }
