@@ -9,12 +9,15 @@ import com.microsoft.playwright.assertions.PageAssertions;
 import com.microsoft.playwright.options.WaitUntilState;
 import com.orangehrm.base.BaseTest;
 import com.orangehrm.config.ConfigReader;
+import com.orangehrm.factory.PlaywrightFactory;
 import com.orangehrm.pages.AdminPage;
 import com.orangehrm.pages.DashboardPage;
 import com.orangehrm.pages.LoginPage;
 import com.orangehrm.utils.ExtentReportManager;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 
 import java.util.LinkedHashMap;
@@ -155,17 +158,17 @@ public class DashboardTest extends BaseTest {
         }
     }
 
+    @Override
     @BeforeMethod(alwaysRun = true)
-    public void loginToDashboard() {
-        LoginPage loginPage = new LoginPage(getPage());
-        dashboardPage = loginPage.login(
-                ConfigReader.get("default.username"),
-                ConfigReader.get("default.password")
-        );
+    @Parameters("browser")
+    public void setUp(@Optional String browser) {
+        PlaywrightFactory.setBrowser(browser);
+        PlaywrightFactory.initAuthenticatedPage();
+        dashboardPage = new DashboardPage(getPage());
         assertDashboardReady();
     }
 
-    @Test(description = "TC-DSH-002: Verify all core Dashboard widgets are visible")
+    @Test(groups = {"smoke", "regression"}, description = "TC-DSH-002: Verify all core Dashboard widgets are visible")
     public void coreWidgetsShouldBeVisible() {
         logStep("Checking visibility of all " + EXPECTED_WIDGETS.size() + " core Dashboard widgets");
         LocatorAssertions.IsVisibleOptions waitOptions = new LocatorAssertions.IsVisibleOptions().setTimeout(timeoutMs());
@@ -175,7 +178,7 @@ public class DashboardTest extends BaseTest {
         logStep("All core Dashboard widgets are visible");
     }
 
-    @Test(description = "TC-DSH-007: Verify Quick Launch actions are displayed on the Dashboard")
+    @Test(groups = {"smoke", "regression"}, description = "TC-DSH-007: Verify Quick Launch actions are displayed on the Dashboard")
     public void quickLaunchActionsShouldBeVisible() {
         logStep("Verifying Quick Launch buttons count and visibility");
         assertThat(dashboardPage.quickLaunchButtons()).hasCount(EXPECTED_QUICK_LAUNCH_ACTIONS.size());
@@ -185,7 +188,7 @@ public class DashboardTest extends BaseTest {
         logStep("Verified all Quick Launch action buttons are visible");
     }
 
-    @Test(description = "TC-DSH-008 / TC-DSH-009: Verify all 6 Quick Launch actions navigate to their corresponding pages")
+    @Test(groups = {"regression"}, description = "TC-DSH-008 / TC-DSH-009: Verify all 6 Quick Launch actions navigate to their corresponding pages")
     public void quickLaunchShouldNavigateToTargetPages() {
         Map<String, String> quickLaunchRoutes = new LinkedHashMap<>();
         quickLaunchRoutes.put("Assign Leave", ".*/leave/assignLeave");
@@ -209,7 +212,7 @@ public class DashboardTest extends BaseTest {
         }
     }
 
-    @Test(description = "TC-DSH-023: Verify sidebar search filters menu items and restores them when cleared")
+    @Test(groups = {"regression"}, description = "TC-DSH-023: Verify sidebar search filters menu items and restores them when cleared")
     public void sidebarSearchShouldFilterAndRestoreMenuItems() {
         int initialCount = dashboardPage.sidebarMenuItems().count();
         logStep("Initial sidebar menu item count: " + initialCount);
@@ -230,7 +233,7 @@ public class DashboardTest extends BaseTest {
         assertThat(dashboardPage.sidebarMenuItems()).hasCount(initialCount);
     }
 
-    @Test(description = "TC-DSH-022: Verify sidebar toggle collapses and expands the navigation panel")
+    @Test(groups = {"regression"}, description = "TC-DSH-022: Verify sidebar toggle collapses and expands the navigation panel")
     public void sidebarToggleShouldCollapseAndExpand() {
         logStep("Verifying sidebar starts expanded");
         assertThat(dashboardPage.sidePanel()).not().hasClass(Pattern.compile(".*\\btoggled\\b.*"));
@@ -244,7 +247,7 @@ public class DashboardTest extends BaseTest {
         assertThat(dashboardPage.sidePanel()).not().hasClass(Pattern.compile(".*\\btoggled\\b.*"));
     }
 
-    @Test(description = "TC-DSH-001: Verify sidebar navigation opens PIM and returns to Dashboard")
+    @Test(groups = {"smoke", "regression"}, description = "TC-DSH-001: Verify sidebar navigation opens PIM and returns to Dashboard")
     public void sidebarNavigationShouldWork() {
         logStep("Navigating to PIM module via sidebar");
         dashboardPage.navigateToSidebarModule("PIM");
@@ -255,7 +258,7 @@ public class DashboardTest extends BaseTest {
         assertDashboardReady();
     }
 
-    @Test(description = "TC-DSH-024 / TC-DSH-025: Verify user dropdown menu options and About modal on Dashboard")
+    @Test(groups = {"smoke", "regression"}, description = "TC-DSH-024 / TC-DSH-025: Verify user dropdown menu options and About modal on Dashboard")
     public void userDropdownAndAboutModalShouldWork() {
         logStep("Checking logged-in user name is displayed");
         assertThat(dashboardPage.userDropdownName()).isVisible();
@@ -280,7 +283,7 @@ public class DashboardTest extends BaseTest {
         assertThat(dashboardPage.aboutModal()).isHidden();
     }
 
-    @Test(description = "TC-DSH-004: Verify Time at Work stopwatch button opens attendance page")
+    @Test(groups = {"regression"}, description = "TC-DSH-004: Verify Time at Work stopwatch button opens attendance page")
     public void timeAtWorkPunchButtonShouldOpenAttendancePage() {
         logStep("Clicking Time at Work attendance action button");
         dashboardPage.clickTimeAtWorkPunchButton();
@@ -288,7 +291,7 @@ public class DashboardTest extends BaseTest {
         logStep("Verified navigation to attendance punch page");
     }
 
-    @Test(description = "Verify Topbar Help (?) button is visible and opens the Help page")
+    @Test(groups = {"regression"}, description = "Verify Topbar Help (?) button is visible and opens the Help page")
     public void topbarHelpButtonShouldOpenHelpPage() {
         logStep("Verifying Topbar Help (?) button is visible and enabled");
         assertThat(dashboardPage.helpButton()).isVisible();
@@ -307,7 +310,7 @@ public class DashboardTest extends BaseTest {
         }
     }
 
-    @Test(description = "TC-DSH-004: Verify Time at Work widget displays time metrics, chart canvas, and stopwatch button")
+    @Test(groups = {"regression"}, description = "TC-DSH-004: Verify Time at Work widget displays time metrics, chart canvas, and stopwatch button")
     public void timeAtWorkWidgetShouldDisplayDetails() {
         Locator widget = dashboardPage.widgetByName("Time at Work");
         assertThat(widget).isVisible(visibleWait());
@@ -318,7 +321,7 @@ public class DashboardTest extends BaseTest {
         logStep("Verified Time at Work metrics, stopwatch button, and chart canvas");
     }
 
-    @Test(description = "TC-DSH-005: Verify My Actions widget displays pending task items or empty state")
+    @Test(groups = {"regression"}, description = "TC-DSH-005: Verify My Actions widget displays pending task items or empty state")
     public void myActionsWidgetShouldDisplayTasksOrEmptyState() {
         Locator widget = dashboardPage.widgetByName("My Actions");
         assertThat(widget).isVisible(visibleWait());
@@ -338,7 +341,7 @@ public class DashboardTest extends BaseTest {
         }
     }
 
-    @Test(description = "TC-DSH-013: Verify Buzz Latest Posts widget displays post cards or empty state")
+    @Test(groups = {"regression"}, description = "TC-DSH-013: Verify Buzz Latest Posts widget displays post cards or empty state")
     public void buzzLatestPostsWidgetShouldDisplayPostsOrEmptyState() {
         Locator widget = dashboardPage.widgetByName("Buzz Latest Posts");
         assertThat(widget).isVisible(visibleWait());
@@ -356,7 +359,7 @@ public class DashboardTest extends BaseTest {
         }
     }
 
-    @Test(description = "TC-DSH-014: Verify Employees on Leave Today widget displays Admin config icon and data or empty state")
+    @Test(groups = {"regression"}, description = "TC-DSH-014: Verify Employees on Leave Today widget displays Admin config icon and data or empty state")
     public void employeesOnLeaveTodayWidgetShouldRenderForAdmin() {
         Locator widget = dashboardPage.widgetByName("Employees on Leave Today");
         assertThat(widget).isVisible(visibleWait());
@@ -375,17 +378,17 @@ public class DashboardTest extends BaseTest {
         }
     }
 
-    @Test(description = "TC-DSH-015: Verify Employee Distribution by Sub Unit chart canvas and legend render")
+    @Test(groups = {"regression"}, description = "TC-DSH-015: Verify Employee Distribution by Sub Unit chart canvas and legend render")
     public void subUnitDistributionWidgetShouldRenderChartAndLegend() {
         assertDistributionWidgetChartAndLegend("Employee Distribution by Sub Unit");
     }
 
-    @Test(description = "TC-DSH-016: Verify Employee Distribution by Location chart canvas and legend render")
+    @Test(groups = {"regression"}, description = "TC-DSH-016: Verify Employee Distribution by Location chart canvas and legend render")
     public void locationDistributionWidgetShouldRenderChartAndLegend() {
         assertDistributionWidgetChartAndLegend("Employee Distribution by Location");
     }
 
-    @Test(description = "TC-DSH-002 / TC-DSH-007: Verify ESS user sees role-appropriate Dashboard widgets and Quick Launch shortcuts")
+    @Test(groups = {"regression"}, description = "TC-DSH-002 / TC-DSH-007: Verify ESS user sees role-appropriate Dashboard widgets and Quick Launch shortcuts")
     public void essUserDashboardShouldShowRoleAppropriateWidgetsAndShortcuts() {
         String essUsername = "auto_dash_ess_" + (System.currentTimeMillis() % 1_000_000L);
         AdminPage adminPage = new AdminPage(getPage());

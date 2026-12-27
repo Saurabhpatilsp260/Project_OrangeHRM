@@ -19,6 +19,8 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
@@ -85,19 +87,15 @@ public class PimTest {
     }
 
     @BeforeClass(alwaysRun = true)
-    public void setUpClass() {
-        page = PlaywrightFactory.initPage();
+    @Parameters("browser")
+    public void setUpClass(@Optional String browser) {
+        PlaywrightFactory.setBrowser(browser);
+        page = PlaywrightFactory.initAuthenticatedPage();
         page.setDefaultTimeout(timeoutMs());
 
-        LoginPage loginPage = new LoginPage(getPage());
         DashboardPage dashboardPage = new DashboardPage(getPage());
         pimPage = new PimPage(getPage());
 
-        String username = ConfigReader.get("default.username");
-        String password = ConfigReader.get("default.password");
-
-        getPage().getByPlaceholder("Username").waitFor(new Locator.WaitForOptions().setTimeout(navTimeoutMs()));
-        loginPage.login(username, password);
         assertThat(getPage()).hasURL(
                 Pattern.compile(".*/dashboard/index"),
                 new PageAssertions.HasURLOptions().setTimeout(navTimeoutMs())
@@ -135,14 +133,14 @@ public class PimTest {
 
     // --- Employee List, Pagination, Sorting & Search Panel ---
 
-    @Test(priority = 1, description = "TC-PIM-001: Display employee records with identifying details and result count")
+    @Test(groups = {"smoke", "regression"}, priority = 1, description = "TC-PIM-001: Display employee records with identifying details and result count")
     public void tcPim001_verifyEmployeeRecordsAndCountDisplayed() {
         assertThat(pimPage.recordsFoundLabel()).isVisible(visibleWait());
         Assert.assertTrue(pimPage.employeeRows().count() > 0, "Employee rows should be displayed");
         logStep("Verified employee rows and records count are displayed");
     }
 
-    @Test(priority = 2, description = "TC-PIM-002: Verify pagination in employees list")
+    @Test(groups = {"regression"}, priority = 2, description = "TC-PIM-002: Verify pagination in employees list")
     public void tcPim002_verifyEmployeeListPagination() {
         Locator nextPageBtn = pimPage.nextPageButton();
         if (nextPageBtn.isVisible()) {
@@ -155,7 +153,7 @@ public class PimTest {
         }
     }
 
-    @Test(priority = 3, description = "TC-PIM-003: Verify sorting employee list by ID")
+    @Test(groups = {"regression"}, priority = 3, description = "TC-PIM-003: Verify sorting employee list by ID")
     public void tcPim003_verifySortingEmployeeListById() {
         pimPage.sortByIdAscending();
         assertThat(pimPage.recordsFoundLabel()).isVisible(visibleWait());
@@ -175,7 +173,7 @@ public class PimTest {
         logStep("Verified employee list IDs are sorted in ascending order");
     }
 
-    @Test(priority = 4, description = "TC-PIM-004: Expand and collapse employee search panel")
+    @Test(groups = {"smoke", "regression"}, priority = 4, description = "TC-PIM-004: Expand and collapse employee search panel")
     public void tcPim004_verifySearchPanelExpandCollapse() {
         assertThat(pimPage.searchFormContainer()).isVisible(visibleWait());
         pimPage.toggleSearchPanel();
@@ -187,7 +185,7 @@ public class PimTest {
 
     // --- Add Employee (Positive & Validation Cases) ---
 
-    @Test(priority = 5, description = "TC-PIM-005 & TC-PIM-006 & TC-PIM-012: Create employee with mandatory fields and unique ID")
+    @Test(groups = {"regression"}, priority = 5, description = "TC-PIM-005 & TC-PIM-006 & TC-PIM-012: Create employee with mandatory fields and unique ID")
     public void tcPim005_006_012_createEmployeeMandatoryFieldsAndVerifyProfile() {
         pimPage.registerEmployeeFull(qaFirstName, null, "Kulkarni", uniqueEmpId);
         assertThat(pimPage.toastMessage("Successfully Saved")).isVisible(visibleWait());
@@ -199,7 +197,7 @@ public class PimTest {
         logStep("Created employee " + uniqueEmpId + " and verified in Employee List");
     }
 
-    @Test(priority = 6, description = "TC-PIM-007: Accept optional middle name during employee creation")
+    @Test(groups = {"regression"}, priority = 6, description = "TC-PIM-007: Accept optional middle name during employee creation")
     public void tcPim007_createEmployeeWithMiddleName() {
         pimPage.registerEmployeeFull(qaFirstName, "Demo", "Test", uniqueEmpId);
         assertThat(pimPage.toastMessage("Successfully Saved")).isVisible(visibleWait());
@@ -207,7 +205,7 @@ public class PimTest {
         logStep("Verified optional middle name is saved");
     }
 
-    @Test(priority = 7, description = "TC-PIM-010 & TC-PIM-011: Create login account details and login with new user")
+    @Test(groups = {"regression"}, priority = 7, description = "TC-PIM-010 & TC-PIM-011: Create login account details and login with new user")
     public void tcPim010_011_createEmployeeWithLoginDetailsAndSignIn() {
         String newUsername = "qauser" + generateUniqueSuffix();
         String newPassword = "QaUser@123";
@@ -247,7 +245,7 @@ public class PimTest {
         }
     }
 
-    @Test(priority = 8, description = "TC-PIM-040 & TC-PIM-041: Validation error when saving with blank First/Last Name")
+    @Test(groups = {"regression"}, priority = 8, description = "TC-PIM-040 & TC-PIM-041: Validation error when saving with blank First/Last Name")
     public void tcPim040_041_verifyBlankMandatoryNameValidation() {
         pimPage.clickAddButton()
                 .fillLastName("PV")
@@ -257,7 +255,7 @@ public class PimTest {
         logStep("Verified Required validation error appears for blank First Name");
     }
 
-    @Test(priority = 9, description = "TC-PIM-042: Error message when entering an Employee ID that already exists")
+    @Test(groups = {"regression"}, priority = 9, description = "TC-PIM-042: Error message when entering an Employee ID that already exists")
     public void tcPim042_verifyDuplicateEmployeeIdValidation() {
         pimPage.registerEmployeeFull(qaFirstName, "Demo", "Test", uniqueEmpId);
         assertThat(pimPage.toastMessage("Successfully Saved")).isVisible(visibleWait());
@@ -273,7 +271,7 @@ public class PimTest {
         logStep("Verified duplicate Employee ID error for " + uniqueEmpId);
     }
 
-    @Test(priority = 10, description = "TC-PIM-045: Reject mismatched password and confirmation during login creation")
+    @Test(groups = {"regression"}, priority = 10, description = "TC-PIM-045: Reject mismatched password and confirmation during login creation")
     public void tcPim045_verifyMismatchedPasswordValidation() {
         pimPage.clickAddButton()
                 .fillFirstName(qaFirstName)
@@ -285,7 +283,7 @@ public class PimTest {
         logStep("Verified mismatched password validation error is displayed");
     }
 
-    @Test(priority = 11, description = "TC-PIM-050: Verify max length validation (30 chars) for First Name")
+    @Test(groups = {"regression"}, priority = 11, description = "TC-PIM-050: Verify max length validation (30 chars) for First Name")
     public void tcPim050_verifyFirstNameMaxLengthValidation() {
         pimPage.clickAddButton()
                 .fillFirstName("A".repeat(35));
@@ -296,7 +294,7 @@ public class PimTest {
 
     // --- Search, Filters, Reset & Negative Search Cases ---
 
-    @Test(priority = 12, description = "TC-PIM-013 & TC-PIM-014 & TC-PIM-016: Search by ID/Name and Reset filters")
+    @Test(groups = {"regression"}, priority = 12, description = "TC-PIM-013 & TC-PIM-014 & TC-PIM-016: Search by ID/Name and Reset filters")
     public void tcPim013_014_016_searchEmployeeAndResetFilters() {
         pimPage.registerEmployeeFull(qaFirstName, "Demo", "Testing", uniqueEmpId);
         assertThat(pimPage.toastMessage("Successfully Saved")).isVisible(visibleWait());
@@ -310,7 +308,7 @@ public class PimTest {
         logStep("Verified search by Employee ID and Reset filter behavior");
     }
 
-    @Test(priority = 13, description = "TC-PIM-015: Filter employee records by Employment Status and Job Title")
+    @Test(groups = {"regression"}, priority = 13, description = "TC-PIM-015: Filter employee records by Employment Status and Job Title")
     public void tcPim015_filterEmployeesByDropdownCriteria() {
         String selectedStatus = pimPage.selectFirstNonEmptyDropdownOption("Employment Status");
         String selectedJobTitle = pimPage.selectFirstNonEmptyDropdownOption("Job Title");
@@ -320,7 +318,7 @@ public class PimTest {
         logStep("Filtered employees by Employment Status='" + selectedStatus + "' and Job Title='" + selectedJobTitle + "'");
     }
 
-    @Test(priority = 14, description = "TC-PIM-017 & TC-PIM-018 & TC-PIM-019: Empty state when searching non-existent ID/Name")
+    @Test(groups = {"regression"}, priority = 14, description = "TC-PIM-017 & TC-PIM-018 & TC-PIM-019: Empty state when searching non-existent ID/Name")
     public void tcPim017_018_019_verifyNoRecordsFoundForNonExistentEmployee() {
         pimPage.searchByEmployeeId("999999999");
         assertThat(pimPage.toastMessage("No Records Found")).isVisible(visibleWait());
@@ -330,7 +328,7 @@ public class PimTest {
 
     // --- Edit Employee Profile, Profile Picture & Data Import ---
 
-    @Test(priority = 15, description = "TC-PIM-020 & TC-PIM-021 & TC-PIM-039: Update Personal Details & validate empty name")
+    @Test(groups = {"regression"}, priority = 15, description = "TC-PIM-020 & TC-PIM-021 & TC-PIM-039: Update Personal Details & validate empty name")
     public void tcPim020_021_039_updatePersonalDetailsAndValidateRequiredFields() {
         pimPage.registerEmployeeFull(qaFirstName, "Initial", "Testing", uniqueEmpId);
         assertThat(pimPage.personalDetailsHeading()).isVisible(visibleWait());
@@ -347,7 +345,7 @@ public class PimTest {
         logStep("Verified Personal Details required validation and successful update");
     }
 
-    @Test(priority = 16, description = "TC-PIM-008 & TC-PIM-009: Upload and update employee profile picture")
+    @Test(groups = {"regression"}, priority = 16, description = "TC-PIM-008 & TC-PIM-009: Upload and update employee profile picture")
     public void tcPim008_009_uploadAndUpdateEmployeeProfilePicture() {
         pimPage.registerEmployeeFull(qaFirstName, "Pic", "PhotoTest", uniqueEmpId);
         assertThat(pimPage.personalDetailsHeading()).isVisible(visibleWait());
@@ -362,7 +360,7 @@ public class PimTest {
         logStep("Uploaded and updated employee profile picture");
     }
 
-    @Test(priority = 17, description = "TC-PIM-051: Verify bulk import of employees via valid CSV")
+    @Test(groups = {"regression"}, priority = 17, description = "TC-PIM-051: Verify bulk import of employees via valid CSV")
     public void tcPim051_verifyBulkImportValidCsv() throws IOException {
         Path tempCsv = Files.createTempFile("pim_valid_import_", ".csv");
         try {
@@ -390,7 +388,7 @@ public class PimTest {
         }
     }
 
-    @Test(priority = 18, description = "TC-PIM-052: Verify bulk import rejects invalid CSV rows with error messages")
+    @Test(groups = {"regression"}, priority = 18, description = "TC-PIM-052: Verify bulk import rejects invalid CSV rows with error messages")
     public void tcPim052_verifyBulkImportInvalidCsvShowsErrors() {
         pimPage.openConfigurationOption("Data Import");
         assertThat(pimPage.dataImportHeading()).isVisible(visibleWait());

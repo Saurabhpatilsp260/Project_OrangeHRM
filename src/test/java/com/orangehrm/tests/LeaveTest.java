@@ -9,11 +9,12 @@ import com.orangehrm.factory.PlaywrightFactory;
 import com.orangehrm.listeners.TestListener;
 import com.orangehrm.pages.DashboardPage;
 import com.orangehrm.pages.LeavePage;
-import com.orangehrm.pages.LoginPage;
 import com.orangehrm.utils.ExtentReportManager;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 
 import java.time.LocalDate;
@@ -172,13 +173,11 @@ public class LeaveTest {
     private LocalDate lastSavedDate;
 
     @BeforeClass(alwaysRun = true)
-    public void setUpClass() {
-        page = PlaywrightFactory.initPage();
-        LoginPage loginPage = new LoginPage(page);
-        DashboardPage dashboardPage = loginPage.login(
-                ConfigReader.get("default.username"),
-                ConfigReader.get("default.password")
-        );
+    @Parameters("browser")
+    public void setUpClass(@Optional String browser) {
+        PlaywrightFactory.setBrowser(browser);
+        page = PlaywrightFactory.initAuthenticatedPage();
+        DashboardPage dashboardPage = new DashboardPage(page);
         assertThat(dashboardPage.heading()).isVisible(visibleWait());
         loggedInUserName = dashboardPage.userDropdownName().innerText().trim();
         leavePage = new LeavePage(page);
@@ -193,7 +192,7 @@ public class LeaveTest {
     // Navigation & Leave List Layout (TC_LEAVE_001 - TC_LEAVE_002)
     // =========================================================================
 
-    @Test(priority = 1, description = "TC_LEAVE_001: Verify navigating to Leave module opens Leave List with all topbar tabs")
+    @Test(groups = {"smoke", "regression"}, priority = 1, description = "TC_LEAVE_001: Verify navigating to Leave module opens Leave List with all topbar tabs")
     public void verifyLeaveNavigationAndTopbarTabs() {
         logStep("Navigating to Leave module from sidebar");
         leavePage.navigateFromSidebar();
@@ -206,7 +205,7 @@ public class LeaveTest {
         logStep("Verified all 7 Leave topbar tabs are visible");
     }
 
-    @Test(priority = 2, description = "TC_LEAVE_002: Verify Leave List filter controls and results table are displayed")
+    @Test(groups = {"smoke", "regression"}, priority = 2, description = "TC_LEAVE_002: Verify Leave List filter controls and results table are displayed")
     public void verifyLeaveListFiltersAndTableDisplayed() {
         ensureOnLeaveModule();
         leavePage.goToLeaveList();
@@ -231,7 +230,7 @@ public class LeaveTest {
     // Apply Leave (TC_LEAVE_003 - TC_LEAVE_008)
     // =========================================================================
 
-    @Test(priority = 3, description = "TC_LEAVE_003: Verify Apply Leave page displays required form fields")
+    @Test(groups = {"regression"}, priority = 3, description = "TC_LEAVE_003: Verify Apply Leave page displays required form fields")
     public void verifyApplyLeaveFormFields() {
         ensureOnLeaveModule();
         ensureAdminHasLeaveBalance();
@@ -248,7 +247,7 @@ public class LeaveTest {
         logStep("Verified Apply Leave form fields are visible");
     }
 
-    @Test(priority = 4, description = "TC_LEAVE_004: Verify required field validation on empty Apply Leave submission")
+    @Test(groups = {"regression"}, priority = 4, description = "TC_LEAVE_004: Verify required field validation on empty Apply Leave submission")
     public void verifyApplyLeaveEmptyValidation() {
         ensureOnLeaveModule();
         ensureAdminHasLeaveBalance();
@@ -262,7 +261,7 @@ public class LeaveTest {
         logStep("Verified 'Required' validation on Leave Type, From Date, and To Date");
     }
 
-    @Test(priority = 5, description = "TC_LEAVE_005: Verify Leave Balance updates when selecting a Leave Type")
+    @Test(groups = {"regression"}, priority = 5, description = "TC_LEAVE_005: Verify Leave Balance updates when selecting a Leave Type")
     public void verifyLeaveBalanceUpdatesOnLeaveTypeSelection() {
         ensureOnLeaveModule();
         ensureAdminHasLeaveBalance();
@@ -276,7 +275,7 @@ public class LeaveTest {
         logStep("Selected Leave Type '" + chosenType + "' with balance: " + balance);
     }
 
-    @Test(priority = 6, description = "TC_LEAVE_006: Verify Apply Leave rejects To Date earlier than From Date")
+    @Test(groups = {"regression"}, priority = 6, description = "TC_LEAVE_006: Verify Apply Leave rejects To Date earlier than From Date")
     public void verifyApplyLeaveInvalidDateRange() {
         ensureOnLeaveModule();
         ensureAdminHasLeaveBalance();
@@ -293,7 +292,7 @@ public class LeaveTest {
         logStep("Verified invalid date range error on Apply Leave");
     }
 
-    @Test(priority = 7, description = "TC_LEAVE_007: Verify Partial Days options appear for multi-day leave requests")
+    @Test(groups = {"regression"}, priority = 7, description = "TC_LEAVE_007: Verify Partial Days options appear for multi-day leave requests")
     public void verifyApplyLeavePartialDaysOptions() {
         ensureOnLeaveModule();
         ensureAdminHasLeaveBalance();
@@ -315,7 +314,7 @@ public class LeaveTest {
         logStep("Verified Partial Days dropdown options: " + options);
     }
 
-    @Test(priority = 8, description = "TC_LEAVE_008: Verify user can submit a valid single-day Apply Leave request")
+    @Test(groups = {"regression"}, priority = 8, description = "TC_LEAVE_008: Verify user can submit a valid single-day Apply Leave request")
     public void verifyApplyLeaveValidSingleDaySubmission() {
         ensureOnLeaveModule();
         ensureAdminHasLeaveBalance();
@@ -350,7 +349,7 @@ public class LeaveTest {
     // My Leave (TC_LEAVE_009 - TC_LEAVE_012)
     // =========================================================================
 
-    @Test(priority = 9, description = "TC_LEAVE_009: Verify My Leave page loads with default filters and table")
+    @Test(groups = {"regression"}, priority = 9, description = "TC_LEAVE_009: Verify My Leave page loads with default filters and table")
     public void verifyMyLeavePageLoads() {
         ensureOnLeaveModule();
         leavePage.goToMyLeave();
@@ -365,7 +364,7 @@ public class LeaveTest {
         logStep("Verified My Leave filters and table render properly");
     }
 
-    @Test(priority = 10, description = "TC_LEAVE_010: Verify filtering My Leave by status updates the results")
+    @Test(groups = {"regression"}, priority = 10, description = "TC_LEAVE_010: Verify filtering My Leave by status updates the results")
     public void verifyMyLeaveFilterByStatus() {
         ensureOnLeaveModule();
         leavePage.goToMyLeave();
@@ -391,7 +390,7 @@ public class LeaveTest {
         }
     }
 
-    @Test(priority = 11, description = "TC_LEAVE_011: Verify My Leave rejects invalid date range")
+    @Test(groups = {"regression"}, priority = 11, description = "TC_LEAVE_011: Verify My Leave rejects invalid date range")
     public void verifyMyLeaveInvalidDateRange() {
         ensureOnLeaveModule();
         leavePage.goToMyLeave();
@@ -406,7 +405,7 @@ public class LeaveTest {
         logStep("Verified invalid date range error on My Leave");
     }
 
-    @Test(priority = 12, description = "TC_LEAVE_012: Verify Reset button restores My Leave filters to defaults")
+    @Test(groups = {"regression"}, priority = 12, description = "TC_LEAVE_012: Verify Reset button restores My Leave filters to defaults")
     public void verifyMyLeaveResetFilters() {
         ensureOnLeaveModule();
         leavePage.goToMyLeave();
@@ -427,7 +426,7 @@ public class LeaveTest {
     // Leave List (TC_LEAVE_013 - TC_LEAVE_017)
     // =========================================================================
 
-    @Test(priority = 13, description = "TC_LEAVE_013: Verify filtering Leave List by Leave Status chips")
+    @Test(groups = {"regression"}, priority = 13, description = "TC_LEAVE_013: Verify filtering Leave List by Leave Status chips")
     public void verifyLeaveListFilterByStatus() {
         ensureOnLeaveModule();
         leavePage.goToLeaveList();
@@ -453,7 +452,7 @@ public class LeaveTest {
         }
     }
 
-    @Test(priority = 14, description = "TC_LEAVE_014: Verify Leave List Employee Name autocomplete filter")
+    @Test(groups = {"regression"}, priority = 14, description = "TC_LEAVE_014: Verify Leave List Employee Name autocomplete filter")
     public void verifyLeaveListEmployeeAutocompleteFilter() {
         ensureOnLeaveModule();
         leavePage.goToLeaveList();
@@ -473,7 +472,7 @@ public class LeaveTest {
         }
     }
 
-    @Test(priority = 15, description = "TC_LEAVE_015: Verify Leave List filtering by Leave Type and Sub Unit")
+    @Test(groups = {"regression"}, priority = 15, description = "TC_LEAVE_015: Verify Leave List filtering by Leave Type and Sub Unit")
     public void verifyLeaveListFilterByLeaveTypeAndSubUnit() {
         ensureOnLeaveModule();
         leavePage.goToLeaveList();
@@ -488,7 +487,7 @@ public class LeaveTest {
         logStep("Filtered Leave List by Leave Type='" + leaveType + "', Sub Unit='" + subUnit + "'");
     }
 
-    @Test(priority = 16, description = "TC_LEAVE_016: Verify Leave List Reset button clears custom filters")
+    @Test(groups = {"regression"}, priority = 16, description = "TC_LEAVE_016: Verify Leave List Reset button clears custom filters")
     public void verifyLeaveListResetFilters() {
         ensureOnLeaveModule();
         leavePage.goToLeaveList();
@@ -508,7 +507,7 @@ public class LeaveTest {
         logStep("Verified Leave List Reset cleared Leave Type and Include Past Employees toggle");
     }
 
-    @Test(priority = 17, description = "TC_LEAVE_017: Verify Admin can Approve or Reject a pending leave request")
+    @Test(groups = {"regression"}, priority = 17, description = "TC_LEAVE_017: Verify Admin can Approve or Reject a pending leave request")
     public void verifyLeaveListApproveOrRejectPendingRequest() {
         ensureOnLeaveModule();
         leavePage.goToLeaveList();
@@ -560,7 +559,7 @@ public class LeaveTest {
     // Assign Leave (TC_LEAVE_018 - TC_LEAVE_021)
     // =========================================================================
 
-    @Test(priority = 18, description = "TC_LEAVE_018: Verify Assign Leave page loads with all required fields")
+    @Test(groups = {"regression"}, priority = 18, description = "TC_LEAVE_018: Verify Assign Leave page loads with all required fields")
     public void verifyAssignLeaveFormFields() {
         ensureOnLeaveModule();
         leavePage.goToAssignLeave();
@@ -577,7 +576,7 @@ public class LeaveTest {
         logStep("Verified Assign Leave form fields are visible");
     }
 
-    @Test(priority = 19, description = "TC_LEAVE_019: Verify required field validation on empty Assign Leave submission")
+    @Test(groups = {"regression"}, priority = 19, description = "TC_LEAVE_019: Verify required field validation on empty Assign Leave submission")
     public void verifyAssignLeaveEmptyValidation() {
         ensureOnLeaveModule();
         leavePage.goToAssignLeave();
@@ -591,7 +590,7 @@ public class LeaveTest {
         logStep("Verified 'Required' validation on Assign Leave fields");
     }
 
-    @Test(priority = 20, description = "TC_LEAVE_020: Verify Assign Leave rejects To Date earlier than From Date")
+    @Test(groups = {"regression"}, priority = 20, description = "TC_LEAVE_020: Verify Assign Leave rejects To Date earlier than From Date")
     public void verifyAssignLeaveInvalidDateRange() {
         ensureOnLeaveModule();
         leavePage.goToAssignLeave();
@@ -608,7 +607,7 @@ public class LeaveTest {
         logStep("Verified invalid date range error on Assign Leave");
     }
 
-    @Test(priority = 21, description = "TC_LEAVE_021: Verify Admin can assign leave to an employee")
+    @Test(groups = {"regression"}, priority = 21, description = "TC_LEAVE_021: Verify Admin can assign leave to an employee")
     public void verifyAssignLeaveToEmployee() {
         ensureOnLeaveModule();
         leavePage.goToAssignLeave();
@@ -626,7 +625,7 @@ public class LeaveTest {
     // Entitlements (TC_LEAVE_022 - TC_LEAVE_025)
     // =========================================================================
 
-    @Test(priority = 22, description = "TC_LEAVE_022: Verify Add Entitlements toggles between Individual and Multiple Employees")
+    @Test(groups = {"regression"}, priority = 22, description = "TC_LEAVE_022: Verify Add Entitlements toggles between Individual and Multiple Employees")
     public void verifyAddEntitlementsRadioToggle() {
         ensureOnLeaveModule();
         leavePage.goToAddEntitlements();
@@ -642,7 +641,7 @@ public class LeaveTest {
         logStep("Verified Add Entitlements switches between Individual and Multiple Employees");
     }
 
-    @Test(priority = 23, description = "TC_LEAVE_023: Verify required field validation on empty Add Entitlements form")
+    @Test(groups = {"regression"}, priority = 23, description = "TC_LEAVE_023: Verify required field validation on empty Add Entitlements form")
     public void verifyAddEntitlementsEmptyValidation() {
         ensureOnLeaveModule();
         leavePage.goToAddEntitlements();
@@ -655,7 +654,7 @@ public class LeaveTest {
         logStep("Verified 'Required' validation on Add Entitlements form");
     }
 
-    @Test(priority = 24, description = "TC_LEAVE_024: Verify Employee Entitlements search page loads and validates Employee Name")
+    @Test(groups = {"regression"}, priority = 24, description = "TC_LEAVE_024: Verify Employee Entitlements search page loads and validates Employee Name")
     public void verifyEmployeeEntitlementsSearchAndValidation() {
         ensureOnLeaveModule();
         leavePage.goToEmployeeEntitlements();
@@ -671,7 +670,7 @@ public class LeaveTest {
         logStep("Verified Employee Entitlements validation and search for '" + employee + "'");
     }
 
-    @Test(priority = 25, description = "TC_LEAVE_025: Verify My Entitlements page loads and displays entitlement controls")
+    @Test(groups = {"regression"}, priority = 25, description = "TC_LEAVE_025: Verify My Entitlements page loads and displays entitlement controls")
     public void verifyMyEntitlementsPageLoads() {
         ensureOnLeaveModule();
         leavePage.goToMyEntitlements();
@@ -692,7 +691,7 @@ public class LeaveTest {
     // Reports (TC_LEAVE_026 - TC_LEAVE_027)
     // =========================================================================
 
-    @Test(priority = 26, description = "TC_LEAVE_026: Verify Leave Entitlements and Usage Report filter switching")
+    @Test(groups = {"regression"}, priority = 26, description = "TC_LEAVE_026: Verify Leave Entitlements and Usage Report filter switching")
     public void verifyLeaveReportFilterSwitching() {
         ensureOnLeaveModule();
         leavePage.goToLeaveEntitlementsReport();
@@ -709,7 +708,7 @@ public class LeaveTest {
         logStep("Verified Leave Report switches filters between Leave Type and Employee");
     }
 
-    @Test(priority = 27, description = "TC_LEAVE_027: Verify My Leave Entitlements and Usage Report generates cleanly")
+    @Test(groups = {"regression"}, priority = 27, description = "TC_LEAVE_027: Verify My Leave Entitlements and Usage Report generates cleanly")
     public void verifyMyLeaveReportGenerates() {
         ensureOnLeaveModule();
         leavePage.goToMyLeaveEntitlementsReport();
@@ -727,7 +726,7 @@ public class LeaveTest {
     // Configure (TC_LEAVE_028 - TC_LEAVE_032)
     // =========================================================================
 
-    @Test(priority = 28, description = "TC_LEAVE_028: Verify Configure > Leave Period page displays period settings")
+    @Test(groups = {"regression"}, priority = 28, description = "TC_LEAVE_028: Verify Configure > Leave Period page displays period settings")
     public void verifyConfigureLeavePeriodPage() {
         ensureOnLeaveModule();
         leavePage.goToLeavePeriod();
@@ -742,7 +741,7 @@ public class LeaveTest {
         logStep("Verified Leave Period configuration page controls");
     }
 
-    @Test(priority = 29, description = "TC_LEAVE_029: Verify Configure > Leave Types list page displays leave types and Add button")
+    @Test(groups = {"regression"}, priority = 29, description = "TC_LEAVE_029: Verify Configure > Leave Types list page displays leave types and Add button")
     public void verifyConfigureLeaveTypesListPage() {
         ensureOnLeaveModule();
         leavePage.goToLeaveTypes();
@@ -754,7 +753,7 @@ public class LeaveTest {
         logStep("Verified Leave Types list page and Add button");
     }
 
-    @Test(priority = 30, description = "TC_LEAVE_030: Verify Add Leave Type validates empty and duplicate name")
+    @Test(groups = {"regression"}, priority = 30, description = "TC_LEAVE_030: Verify Add Leave Type validates empty and duplicate name")
     public void verifyAddLeaveTypeEmptyAndDuplicateValidation() {
         ensureOnLeaveModule();
         leavePage.goToLeaveTypes();
@@ -790,7 +789,7 @@ public class LeaveTest {
         logStep("Verified 'Required' and 'Already exists' validation using '" + existingName + "'");
     }
 
-    @Test(priority = 31, description = "TC_LEAVE_031: Verify Configure > Work Week displays Monday-Sunday schedule fields")
+    @Test(groups = {"regression"}, priority = 31, description = "TC_LEAVE_031: Verify Configure > Work Week displays Monday-Sunday schedule fields")
     public void verifyConfigureWorkWeekPage() {
         ensureOnLeaveModule();
         leavePage.goToWorkWeek();
@@ -803,7 +802,7 @@ public class LeaveTest {
         logStep("Verified Work Week dropdowns for Monday through Sunday");
     }
 
-    @Test(priority = 32, description = "TC_LEAVE_032: Verify Configure > Holidays page displays filters, table, and Add button")
+    @Test(groups = {"regression"}, priority = 32, description = "TC_LEAVE_032: Verify Configure > Holidays page displays filters, table, and Add button")
     public void verifyConfigureHolidaysPage() {
         ensureOnLeaveModule();
         leavePage.goToHolidays();

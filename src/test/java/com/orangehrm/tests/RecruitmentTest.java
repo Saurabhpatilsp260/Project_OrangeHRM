@@ -19,6 +19,8 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 
 import java.util.List;
@@ -181,13 +183,12 @@ public class RecruitmentTest {
     }
 
     @BeforeClass(alwaysRun = true)
-    public void setUpClass() {
-        page = PlaywrightFactory.initPage();
+    @Parameters("browser")
+    public void setUpClass(@Optional String browser) {
+        PlaywrightFactory.setBrowser(browser);
+        page = PlaywrightFactory.initAuthenticatedPage();
         page.setDefaultTimeout(DEFAULT_TIMEOUT_MS);
 
-        LoginPage loginPage = new LoginPage(getPage());
-        getPage().getByPlaceholder("Username").waitFor(new Locator.WaitForOptions().setTimeout(NAV_TIMEOUT_MS));
-        loginPage.login(DEFAULT_USERNAME, DEFAULT_PASSWORD);
         assertThat(getPage()).hasURL(Pattern.compile(".*/dashboard/index"),
                 new PageAssertions.HasURLOptions().setTimeout(NAV_TIMEOUT_MS));
 
@@ -275,7 +276,7 @@ public class RecruitmentTest {
     // 1. Vacancies (TC_REC_001 - 004, TC_REC_038 - 039)
     // =========================================================================
 
-    @Test(priority = 1, description = "TC-REC-001: Vacancy list displays expected columns and renders minimal vacancy cleanly")
+    @Test(groups = {"smoke", "regression"}, priority = 1, description = "TC-REC-001: Vacancy list displays expected columns and renders minimal vacancy cleanly")
     public void verifyVacancyListColumnsAndMinimalRender() {
         recPage.navigateToVacancies();
         assertVacanciesPageReady();
@@ -303,7 +304,7 @@ public class RecruitmentTest {
         Assert.assertEquals(statusText, "Active");
     }
 
-    @Test(priority = 2, description = "TC-REC-003: Create vacancy with required details and update editable fields")
+    @Test(groups = {"regression"}, priority = 2, description = "TC-REC-003: Create vacancy with required details and update editable fields")
     public void createAndUpdateVacancyLifecycle() {
         String id = uniqueId();
         String vacName = "AutoVacCrud_" + id;
@@ -359,7 +360,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 3, description = "TC-REC-042: Add Vacancy rejects blank and pairwise missing mandatory fields")
+    @Test(groups = {"regression"}, priority = 3, description = "TC-REC-042: Add Vacancy rejects blank and pairwise missing mandatory fields")
     public void addVacancyMandatoryFieldValidation() {
         recPage.navigateToVacancies();
         recPage.clickAdd();
@@ -399,7 +400,7 @@ public class RecruitmentTest {
     // 2. Candidates & Validation (TC_REC_006 - 012, TC_REC_040 - 043)
     // =========================================================================
 
-    @Test(priority = 4, description = "TC-REC-009: Candidate list displays Vacancy and Status columns with record count")
+    @Test(groups = {"smoke", "regression"}, priority = 4, description = "TC-REC-009: Candidate list displays Vacancy and Status columns with record count")
     public void verifyCandidateListColumnsAndCount() {
         List<String> headers = recPage.getTableHeaderTexts();
         Assert.assertTrue(headers.stream().anyMatch(h -> h.contains("Vacancy")), "Missing Vacancy column: " + headers);
@@ -411,7 +412,7 @@ public class RecruitmentTest {
         Assert.assertTrue(count >= 0, "Expected non-negative records count");
     }
 
-    @Test(priority = 5, description = "TC-REC-010 /: Create candidate with mandatory fields only and with optional Middle Name")
+    @Test(groups = {"regression"}, priority = 5, description = "TC-REC-010 /: Create candidate with mandatory fields only and with optional Middle Name")
     public void createCandidateMandatoryOnlyAndWithMiddleName() {
         String id1 = uniqueId();
         String fn1 = "Aarav" + id1;
@@ -450,7 +451,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 6, description = "TC-REC-012 : Associate candidate with active vacancy; inactive vacancy is not selectable")
+    @Test(groups = {"regression"}, priority = 6, description = "TC-REC-012 : Associate candidate with active vacancy; inactive vacancy is not selectable")
     public void associateCandidateWithActiveVacancyAndExcludeInactive() {
         String closedVacName = "AutoClosedVac_" + uniqueId();
         String closedVacId = null;
@@ -495,7 +496,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 7, description = "TC-REC-017: View candidate profile details and update editable fields")
+    @Test(groups = {"regression"}, priority = 7, description = "TC-REC-017: View candidate profile details and update editable fields")
     public void viewAndUpdateCandidateProfileDetails() {
         String id = uniqueId();
         String fn = "ViewCand" + id;
@@ -545,7 +546,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 8, description = "TC-REC-042: Add Candidate rejects blank and pairwise missing mandatory fields")
+    @Test(groups = {"regression"}, priority = 8, description = "TC-REC-042: Add Candidate rejects blank and pairwise missing mandatory fields")
     public void addCandidateMandatoryFieldValidation() {
         recPage.clickAdd();
         assertThat(recPage.getAddCandidateHeading()).isVisible(visibleWait());
@@ -575,7 +576,7 @@ public class RecruitmentTest {
         assertThat(recPage.getFieldErrorInsideGroup("Email", "Required")).isVisible(visibleWait());
     }
 
-    @Test(priority = 9, description = "TC-REC-045 /: Reject malformed candidate emails on Create and Edit")
+    @Test(groups = {"regression"}, priority = 9, description = "TC-REC-045 /: Reject malformed candidate emails on Create and Edit")
     public void candidateEmailFormatValidationOnCreateAndEdit() {
         List<String> malformedEmails = List.of(
                 "plainaddress",
@@ -623,7 +624,7 @@ public class RecruitmentTest {
     // 3. Candidate Filtering (TC_REC_014 - 019)
     // =========================================================================
 
-    @Test(priority = 10, description = "TC-REC-019 /: Filter candidates individually and by combined criteria")
+    @Test(groups = {"regression"}, priority = 10, description = "TC-REC-019 /: Filter candidates individually and by combined criteria")
     public void filterCandidatesByIndividualAndCombinedCriteria() {
         String id = uniqueId();
         String fn = "FilterCand" + id;
@@ -689,7 +690,7 @@ public class RecruitmentTest {
     // 4. Candidate Workflow & Validation (TC_REC_020 - 029, TC_REC_044 - 049)
     // =========================================================================
 
-    @Test(priority = 11, description = "TC-REC-051: Schedule Interview rejects missing mandatory fields")
+    @Test(groups = {"regression"}, priority = 11, description = "TC-REC-051: Schedule Interview rejects missing mandatory fields")
     public void scheduleInterviewMandatoryFieldValidation() {
         String id = uniqueId();
         String candId = null;
@@ -736,7 +737,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 12, description = "TC-REC-024 -: Full happy-path hiring workflow with transition guards")
+    @Test(groups = {"regression"}, priority = 12, description = "TC-REC-024 -: Full happy-path hiring workflow with transition guards")
     public void candidateFullHiringWorkflowEndToEnd() {
         String id = uniqueId();
         String candId = null;
@@ -795,7 +796,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 13, description = "TC-REC-028 : Mark Interview Failed, block Offer/Hire, then Reject")
+    @Test(groups = {"regression"}, priority = 13, description = "TC-REC-028 : Mark Interview Failed, block Offer/Hire, then Reject")
     public void candidateInterviewFailedWorkflowAndReject() {
         String id = uniqueId();
         String candId = null;
@@ -825,7 +826,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 14, description = "TC-REC-032 / TC-REC-033: Reject from Application Initiated & Shortlisted and verify terminal state")
+    @Test(groups = {"regression"}, priority = 14, description = "TC-REC-032 / TC-REC-033: Reject from Application Initiated & Shortlisted and verify terminal state")
     public void candidateRejectionFromEarlyStages() {
         String id1 = uniqueId();
         String id2 = uniqueId();
@@ -861,7 +862,7 @@ public class RecruitmentTest {
     // 5. Deletion Confirmation, Cancel & Confirm H* (TC_REC_031 - 037)
     // =========================================================================
 
-    @Test(priority = 15, description = "TC-REC-036 / TC-REC-038 : Candidate delete prompt, cancel retains, confirm removes")
+    @Test(groups = {"regression"}, priority = 15, description = "TC-REC-036 / TC-REC-038 : Candidate delete prompt, cancel retains, confirm removes")
     public void candidateDeletionConfirmationCancelAndConfirm() {
         String id = uniqueId();
         String fn = "DelCand" + id;
@@ -907,7 +908,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 16, description = "TC-REC-038: Bulk candidate deletion removes selected rows and retains unselected row")
+    @Test(groups = {"regression"}, priority = 16, description = "TC-REC-038: Bulk candidate deletion removes selected rows and retains unselected row")
     public void candidateBulkDeletionRemovesOnlySelected() {
         String id = uniqueId();
         String sharedPrefix = "BlkDel" + id;
@@ -958,7 +959,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 17, description = "TC-REC-036 : Vacancy delete prompt, cancel retains, confirm removes")
+    @Test(groups = {"regression"}, priority = 17, description = "TC-REC-036 : Vacancy delete prompt, cancel retains, confirm removes")
     public void vacancyDeletionConfirmationCancelAndConfirm() {
         String id = uniqueId();
         String vacName = "DelVac_" + id;
@@ -1008,7 +1009,7 @@ public class RecruitmentTest {
     // 6. Authorization (TC_REC_005, 013, 030) & API Transition Guard (TC_REC_050)
     // =========================================================================
 
-    @Test(priority = 18, description = "TC-REC-053 : Unauthorized ESS user cannot access or mutate Recruitment records")
+    @Test(groups = {"regression"}, priority = 18, description = "TC-REC-053 : Unauthorized ESS user cannot access or mutate Recruitment records")
     public void unauthorizedEssUserCannotModifyOrTransition() {
         String id = uniqueId();
         String essUsername = "auto_rec_ess_" + id;
@@ -1067,7 +1068,7 @@ public class RecruitmentTest {
         }
     }
 
-    @Test(priority = 19, description = "TC-REC-052 : Invalid direct workflow transition via API is rejected server-side")
+    @Test(groups = {"regression"}, priority = 19, description = "TC-REC-052 : Invalid direct workflow transition via API is rejected server-side")
     public void invalidDirectWorkflowTransitionRejectedByApi() {
         String id = uniqueId();
         String candId = null;
