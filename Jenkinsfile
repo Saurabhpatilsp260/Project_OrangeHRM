@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     tools {
-          maven 'MVN_HOME'
+        jdk 'jdk21'
+        maven 'MVN_HOME'
     }
 
     triggers {
@@ -14,6 +15,8 @@ pipeline {
             steps {
                 bat '''
                     echo Branch: %GIT_BRANCH% Commit: %GIT_COMMIT%
+                    echo JAVA_HOME=%JAVA_HOME%
+                    java -version
                     mvn -version
                     if exist pom.xml (
                         mvn -B test
