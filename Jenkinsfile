@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        jdk 'jdk21'
+        jdk 'JDK-22'
         maven 'MVN_HOME'
     }
 
@@ -13,26 +13,23 @@ pipeline {
     stages {
         stage('Build & Test') {
             steps {
-                bat '''
-                    echo Branch: %GIT_BRANCH% Commit: %GIT_COMMIT%
-                    mvn -version
-                    if exist pom.xml (
-                        mvn -B test
-                    ) else (
-                        echo No pom.xml found - sample check passed
-                    )
-                '''
+                bat 'mvn -version'
+                bat 'mvn -B clean test -Dsurefire.suiteXmlFiles=testng.xml'
             }
         }
     }
 
-   post {
-       always {
-           archiveArtifacts artifacts: '**/target/surefire-reports/*.xml', allowEmptyArchive: true
-           archiveArtifacts artifacts: '**/test-output/**', allowEmptyArchive: true
-           archiveArtifacts artifacts: '**/screenshots/**', allowEmptyArchive: true
-           // Paste the generated testNG(...) snippet here
-       }
-   }
-
+    post {
+        always {
+            archiveArtifacts artifacts: '**/target/surefire-reports/*.xml', allowEmptyArchive: true
+            archiveArtifacts artifacts: '**/test-output/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: '**/screenshots/**', allowEmptyArchive: true
+            testNG(
+                reportFilenamePattern: '**/testng-results.xml',
+                escapeTestDescs: true,
+                escapeExceptionMsg: true,
+                showFailedBuilds: true
+            )
+        }
+    }
 }
