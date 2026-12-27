@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven-3.10.3'
+          maven 'MVN_HOME'
     }
 
     triggers {
