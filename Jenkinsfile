@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'Maven-3.10.3'
+    }
+
     triggers {
         githubPush()
     }
@@ -10,7 +14,7 @@ pipeline {
             steps {
                 bat '''
                     echo Branch: %GIT_BRANCH% Commit: %GIT_COMMIT%
-                    java -version
+                    mvn -version
                     if exist pom.xml (
                         mvn -B test
                     ) else (
