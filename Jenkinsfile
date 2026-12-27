@@ -6,16 +6,10 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Build & Test') {
             steps {
                 bat '''
-                    echo Branch: %GIT_BRANCH% | Commit: %GIT_COMMIT%
+                    echo Branch: %GIT_BRANCH% Commit: %GIT_COMMIT%
                     java -version
                     if exist pom.xml (
                         mvn -B test
