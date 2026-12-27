@@ -26,12 +26,13 @@ pipeline {
         }
     }
 
-    post {
-        always {
-            archiveArtifacts artifacts: '**/target/surefire-reports/*.xml', allowEmptyArchive: true
-            archiveArtifacts artifacts: '**/test-output/**', allowEmptyArchive: true
-            archiveArtifacts artifacts: '**/screenshots/**', allowEmptyArchive: true
-            testng '**/target/surefire-reports/testng-results.xml,**/test-output/testng-results.xml'
-        }
-    }
+   post {
+       always {
+           archiveArtifacts artifacts: '**/target/surefire-reports/*.xml', allowEmptyArchive: true
+           archiveArtifacts artifacts: '**/test-output/**', allowEmptyArchive: true
+           archiveArtifacts artifacts: '**/screenshots/**', allowEmptyArchive: true
+           // Paste the generated testNG(...) snippet here
+       }
+   }
+
 }
