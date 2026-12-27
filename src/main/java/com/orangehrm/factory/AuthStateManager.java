@@ -25,8 +25,10 @@ import java.util.regex.Pattern;
 public final class AuthStateManager {
 
     private static final int MAX_NAV_ATTEMPTS = 2;
+    private static final long REFRESH_COOLDOWN_MS = 10_000L;
     private static final Pattern DASHBOARD_URL_PATTERN = Pattern.compile(".*/dashboard/index");
     private static final ConcurrentHashMap<String, Object> BROWSER_LOCKS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Long> LAST_REFRESH_MILLIS = new ConcurrentHashMap<>();
 
     private AuthStateManager() {
     }
@@ -66,10 +68,19 @@ public final class AuthStateManager {
         Object lock = BROWSER_LOCKS.computeIfAbsent(key, ignored -> new Object());
         synchronized (lock) {
             Path statePath = getAuthStatePath(key);
+            long now = System.currentTimeMillis();
+            Long lastRefresh = LAST_REFRESH_MILLIS.get(key);
             if (!forceRefresh && hasUsableStateFile(statePath)) {
                 return statePath;
             }
+            if (forceRefresh // <-- ADDED
+                    && lastRefresh != null // <-- ADDED
+                    && (now - lastRefresh) < REFRESH_COOLDOWN_MS // <-- ADDED
+                    && hasUsableStateFile(statePath)) { // <-- ADDED
+                return statePath; // <-- ADDED
+            }
             captureAuthState(browser, statePath);
+            LAST_REFRESH_MILLIS.put(key, System.currentTimeMillis());
             return statePath;
         }
     }
