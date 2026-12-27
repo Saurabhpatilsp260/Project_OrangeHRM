@@ -61,7 +61,7 @@ public final class ExtentReportManager {
             extentReports.attachReporter(spark);
             extentReports.setSystemInfo("Application", "OrangeHRM Demo");
             extentReports.setSystemInfo("Base URL", ConfigReader.get("base.url"));
-            extentReports.setSystemInfo("Browser", ConfigReader.get("browser", "chromium"));
+            extentReports.setSystemInfo("Default Browser", ConfigReader.get("browser", "chromium"));
             extentReports.setSystemInfo("Headless", ConfigReader.get("headless", "false"));
             extentReports.setSystemInfo("Java Version", System.getProperty("java.version"));
             extentReports.setSystemInfo("OS", System.getProperty("os.name"));

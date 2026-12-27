@@ -14,7 +14,7 @@ test-output/
 reports/
 screenshots/
 traces/
-storageState.json
+storageState*.json
 
 # OS files
 .DS_Store

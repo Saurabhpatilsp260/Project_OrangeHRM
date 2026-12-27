@@ -24,7 +24,8 @@ public final class ScreenshotUtil {
     public static String captureToFile(Page page, String testName) {
         String dir = ConfigReader.get("screenshot.dir", "screenshots");
         String safeName = testName.replaceAll("[^a-zA-Z0-9._-]", "_");
-        String fileName = safeName + "_" + LocalDateTime.now().format(TIMESTAMP_FORMAT) + ".png";
+        long threadId = Thread.currentThread().threadId();
+        String fileName = safeName + "_T" + threadId + "_" + LocalDateTime.now().format(TIMESTAMP_FORMAT) + ".png";
         Path outputPath = Path.of(dir, fileName);
 
         try {

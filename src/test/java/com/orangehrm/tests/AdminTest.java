@@ -9,12 +9,13 @@ import com.orangehrm.config.ConfigReader;
 import com.orangehrm.factory.PlaywrightFactory;
 import com.orangehrm.listeners.TestListener;
 import com.orangehrm.pages.AdminPage;
-import com.orangehrm.pages.LoginPage;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
@@ -114,14 +115,12 @@ public class AdminTest {
     }
 
     @BeforeClass(alwaysRun = true)
-    public void setUpClass() {
-        page = PlaywrightFactory.initPage();
+    @Parameters("browser")
+    public void setUpClass(@Optional String browser) {
+        PlaywrightFactory.setBrowser(browser);
+        page = PlaywrightFactory.initAuthenticatedPage();
         page.setDefaultTimeout(DEFAULT_TIMEOUT_MS);
 
-        LoginPage loginPage = new LoginPage(getPage());
-        // Wait for OrangeHRM Vue SPA login form to finish mounting after slow initial JS/i18n loads
-        getPage().getByPlaceholder("Username").waitFor(new Locator.WaitForOptions().setTimeout(NAV_TIMEOUT_MS));
-        loginPage.login(DEFAULT_USERNAME, DEFAULT_PASSWORD);
         assertThat(getPage()).hasURL(Pattern.compile(".*/dashboard/index"),
                 new PageAssertions.HasURLOptions().setTimeout(NAV_TIMEOUT_MS));
 
@@ -151,7 +150,7 @@ public class AdminTest {
     // 1. User Management (Tests 1 - 8)
     // =========================================================================
 
-    @Test(priority = 1, description = "User Management: Valid username search returns single Admin record")
+    @Test(groups = {"smoke", "regression"}, priority = 1, description = "User Management: Valid username search returns single Admin record")
     public void searchValidUsername() {
         adminPage.searchByUsername(DEFAULT_USERNAME);
 
@@ -160,7 +159,7 @@ public class AdminTest {
         assertThat(adminPage.getUserRowByUsername(DEFAULT_USERNAME)).isVisible(visibleWait());
     }
 
-    @Test(priority = 2, description = "User Management: User Role filter returns only matching Admin or ESS rows")
+    @Test(groups = {"smoke", "regression"}, priority = 2, description = "User Management: User Role filter returns only matching Admin or ESS rows")
     public void filterByUserRole() {
         adminPage.selectUserRole("Admin");
         adminPage.clickSearch();
@@ -181,7 +180,7 @@ public class AdminTest {
         }
     }
 
-    @Test(priority = 3, description = "User Management: Status filter returns only matching Enabled or Disabled rows")
+    @Test(groups = {"regression"}, priority = 3, description = "User Management: Status filter returns only matching Enabled or Disabled rows")
     public void filterByStatus() {
         adminPage.selectStatus("Enabled");
         adminPage.clickSearch();
@@ -203,7 +202,7 @@ public class AdminTest {
         }
     }
 
-    @Test(priority = 4, description = "User Management: Reset button clears filters and reloads unfiltered user list")
+    @Test(groups = {"regression"}, priority = 4, description = "User Management: Reset button clears filters and reloads unfiltered user list")
     public void resetFilterClearsSearchFields() {
         adminPage.enterUsername("tempFilterCheck");
         adminPage.selectUserRole("ESS");
@@ -223,7 +222,7 @@ public class AdminTest {
         assertThat(adminPage.getUserRowByUsername(DEFAULT_USERNAME)).isVisible(visibleWait());
     }
 
-    @Test(priority = 5, description = "User Management: Empty form shows Required errors and duplicate username shows Already exists")
+    @Test(groups = {"regression"}, priority = 5, description = "User Management: Empty form shows Required errors and duplicate username shows Already exists")
     public void addUserEmptyAndDuplicateValidation() {
         adminPage.clickAdd();
         assertThat(getPage()).hasURL(Pattern.compile(".*/admin/saveSystemUser"), urlWait());
@@ -240,7 +239,7 @@ public class AdminTest {
         assertThat(getPage()).hasURL(Pattern.compile(".*/admin/viewSystemUsers"), urlWait());
     }
 
-    @Test(priority = 6, description = "User Management: Short, no-number, and mismatched passwords show validation errors")
+    @Test(groups = {"regression"}, priority = 6, description = "User Management: Short, no-number, and mismatched passwords show validation errors")
     public void addUserPasswordValidation() {
         adminPage.clickAdd();
         assertThat(getPage()).hasURL(Pattern.compile(".*/admin/saveSystemUser"), urlWait());
@@ -260,7 +259,7 @@ public class AdminTest {
         assertThat(getPage()).hasURL(Pattern.compile(".*/admin/viewSystemUsers"), urlWait());
     }
 
-    @Test(priority = 7, description = "User Management: Full CRUD lifecycle (Add -> Search -> Edit Role -> Delete)")
+    @Test(groups = {"regression"}, priority = 7, description = "User Management: Full CRUD lifecycle (Add -> Search -> Edit Role -> Delete)")
     public void addEditSearchAndDeleteUserLifecycle() {
         String username = "auto_um_" + uniqueId();
         boolean deleted = false;
@@ -302,7 +301,7 @@ public class AdminTest {
         }
     }
 
-    @Test(priority = 8, description = "User Management (Security): Logged-in primary Admin account cannot be deleted")
+    @Test(groups = {"regression"}, priority = 8, description = "User Management (Security): Logged-in primary Admin account cannot be deleted")
     public void selfDeletePrimaryAdminIsProtected() {
         adminPage.searchByUsername(DEFAULT_USERNAME);
         Locator adminRow = adminPage.getUserRowByUsername(DEFAULT_USERNAME);
@@ -327,7 +326,7 @@ public class AdminTest {
     // 2. Job (Tests 9 - 11)
     // =========================================================================
 
-    @Test(priority = 9, description = "Job: Add, edit (after hydration), verify, and delete Job Title")
+    @Test(groups = {"regression"}, priority = 9, description = "Job: Add, edit (after hydration), verify, and delete Job Title")
     public void manageJobTitleAddEditDelete() {
         String id = uniqueId();
         String jobTitle = "AutoJob_" + id;
@@ -364,7 +363,7 @@ public class AdminTest {
         }
     }
 
-    @Test(priority = 10, description = "Job: Add Pay Grade, verify in Pay Grades list, and delete")
+    @Test(groups = {"regression"}, priority = 10, description = "Job: Add Pay Grade, verify in Pay Grades list, and delete")
     public void managePayGradeAddAndDelete() {
         String payGrade = "AutoGrade_" + uniqueId();
         try {
@@ -389,7 +388,7 @@ public class AdminTest {
         }
     }
 
-    @Test(priority = 11, description = "Job: Add, edit (after hydration), verify, and delete Employment Status")
+    @Test(groups = {"regression"}, priority = 11, description = "Job: Add, edit (after hydration), verify, and delete Employment Status")
     public void manageEmploymentStatusAddEditDelete() {
         String id = uniqueId();
         String empStatus = "AutoStatus_" + id;
@@ -430,7 +429,7 @@ public class AdminTest {
     // 3. Organization (Tests 12 - 13)
     // =========================================================================
 
-    @Test(priority = 12, description = "Organization: General Information enforces mandatory Organization Name validation")
+    @Test(groups = {"regression"}, priority = 12, description = "Organization: General Information enforces mandatory Organization Name validation")
     public void organizationGeneralInfoValidation() {
         adminPage.openTopbarDropdownOption("Organization", "General Information");
         assertThat(getPage()).hasURL(Pattern.compile(".*/admin/viewOrganizationGeneralInformation"), urlWait());
@@ -451,7 +450,7 @@ public class AdminTest {
         assertThat(adminPage.getRequiredFieldErrors().first()).isVisible(visibleWait());
     }
 
-    @Test(priority = 13, description = "Organization: Locations mandatory validation, add, reload persistence, search, and delete")
+    @Test(groups = {"regression"}, priority = 13, description = "Organization: Locations mandatory validation, add, reload persistence, search, and delete")
     public void manageLocationsAddSearchAndDelete() {
         String locationName = "AutoLoc_" + uniqueId();
         try {
@@ -489,7 +488,7 @@ public class AdminTest {
     // 4. Qualifications (Tests 14 - 15)
     // =========================================================================
 
-    @Test(priority = 14, description = "Qualifications: Add Skill, reject duplicate name, and delete")
+    @Test(groups = {"regression"}, priority = 14, description = "Qualifications: Add Skill, reject duplicate name, and delete")
     public void manageSkillsAddDuplicateAndDelete() {
         String skillName = "AutoSkill_" + uniqueId();
         try {
@@ -521,7 +520,7 @@ public class AdminTest {
         }
     }
 
-    @Test(priority = 15, description = "Qualifications: Add Education Level, reject duplicate, and delete")
+    @Test(groups = {"regression"}, priority = 15, description = "Qualifications: Add Education Level, reject duplicate, and delete")
     public void manageEducationAddDuplicateAndDelete() {
         String eduLevel = "AutoEdu_" + uniqueId();
         try {
@@ -557,7 +556,7 @@ public class AdminTest {
     // 5. Nationalities (Tests 16 - 17)
     // =========================================================================
 
-    @Test(priority = 16, description = "Nationalities: Add nationality, verify alphabetical order on page 1, and delete")
+    @Test(groups = {"regression"}, priority = 16, description = "Nationalities: Add nationality, verify alphabetical order on page 1, and delete")
     public void manageNationalitiesAddSortAndDelete() {
         String natName = "AaaAutoNat_" + uniqueId();
         try {
@@ -596,7 +595,7 @@ public class AdminTest {
         }
     }
 
-    @Test(priority = 17, description = "Nationalities: Entering an existing nationality shows 'Already exists'")
+    @Test(groups = {"regression"}, priority = 17, description = "Nationalities: Entering an existing nationality shows 'Already exists'")
     public void nationalityDuplicateShowsError() {
         adminPage.openTopbarLink("Nationalities");
         assertThat(getPage()).hasURL(Pattern.compile(".*/admin/nationality"), urlWait());
@@ -616,7 +615,7 @@ public class AdminTest {
     // 6. Corporate Branding (Test 18)
     // =========================================================================
 
-    @Test(priority = 18, description = "Corporate Branding: Controls render and oversized image (>1MB) is rejected")
+    @Test(groups = {"regression"}, priority = 18, description = "Corporate Branding: Controls render and oversized image (>1MB) is rejected")
     public void corporateBrandingControlsAndOversizedFileValidation() throws IOException {
         Path oversizedPng = Files.createTempFile("oversized_branding_", ".png");
         try {

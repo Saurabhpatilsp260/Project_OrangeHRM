@@ -23,7 +23,7 @@ public class LoginTest extends BaseTest {
         }
     }
 
-    @Test(description = "TC01: Verify user can log in with valid credentials and reach Dashboard")
+    @Test(groups = {"smoke", "regression"}, description = "TC01: Verify user can log in with valid credentials and reach Dashboard")
     public void validLoginShouldNavigateToDashboard() {
         LoginPage loginPage = new LoginPage(getPage());
         String username = ConfigReader.get("default.username");
@@ -37,7 +37,7 @@ public class LoginTest extends BaseTest {
         logStep("Dashboard heading is visible and URL matches /dashboard/index");
     }
 
-    @Test(description = "TC03: Verify invalid credentials display an error alert")
+    @Test(groups = {"smoke", "regression"}, description = "TC03: Verify invalid credentials display an error alert")
     public void invalidLoginShouldShowErrorMessage() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -49,7 +49,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified 'Invalid credentials' alert is displayed");
     }
 
-    @Test(description = "TC04: Verify empty login form displays Required validation errors")
+    @Test(groups = {"smoke", "regression"}, description = "TC04: Verify empty login form displays Required validation errors")
     public void emptyLoginShouldShowRequiredValidation() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -62,7 +62,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified 'Required' validation shown for both fields");
     }
 
-    @Test(description = "TC13: Verify logged-in user can log out and return to Login page")
+    @Test(groups = {"smoke", "regression"}, description = "TC13: Verify logged-in user can log out and return to Login page")
     public void logoutShouldReturnToLoginPage() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -81,7 +81,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified user returned to Login page");
     }
 
-    @Test(description = "TC02: Verify incorrect username displays an error alert")
+    @Test(groups = {"regression"}, description = "TC02: Verify incorrect username displays an error alert")
     public void incorrectUsernameShouldShowErrorMessage() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -93,7 +93,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified 'Invalid credentials' alert is displayed for invalid username");
     }
 
-    @Test(description = "TC05: Verify leaving username empty displays Required validation")
+    @Test(groups = {"regression"}, description = "TC05: Verify leaving username empty displays Required validation")
     public void emptyUsernameShouldShowRequiredValidation() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -106,7 +106,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified 'Required' validation shown for empty username");
     }
 
-    @Test(description = "TC06: Verify leaving password empty displays Required validation")
+    @Test(groups = {"regression"}, description = "TC06: Verify leaving password empty displays Required validation")
     public void emptyPasswordShouldShowRequiredValidation() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -119,7 +119,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified 'Required' validation shown for empty password");
     }
 
-    @Test(description = "TC07: Verify password field masks input characters")
+    @Test(groups = {"regression"}, description = "TC07: Verify password field masks input characters")
     public void passwordFieldShouldBeMasked() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -128,7 +128,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified password input uses type='password'");
     }
 
-    @Test(description = "TC09: Verify Forgot Password link opens recovery page")
+    @Test(groups = {"regression"}, description = "TC09: Verify Forgot Password link opens recovery page")
     public void forgotPasswordShouldOpenRecoveryPage() {
         LoginPage loginPage = new LoginPage(getPage());
 
@@ -140,7 +140,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified password recovery page opened");
     }
 
-    @Test(description = "TC11: Verify pressing Enter in password field submits login form")
+    @Test(groups = {"regression"}, description = "TC11: Verify pressing Enter in password field submits login form")
     public void enterKeyInPasswordFieldShouldSubmitLogin() {
         LoginPage loginPage = new LoginPage(getPage());
         String username = ConfigReader.get("default.username");
@@ -157,7 +157,7 @@ public class LoginTest extends BaseTest {
         logStep("Verified pressing Enter submitted form and opened Dashboard");
     }
 
-    @Test(description = "TC12: Verify Tab key moves focus through login form in logical order")
+    @Test(groups = {"regression"}, description = "TC12: Verify Tab key moves focus through login form in logical order")
     public void tabNavigationShouldFollowLogicalOrder() {
         LoginPage loginPage = new LoginPage(getPage());
 
