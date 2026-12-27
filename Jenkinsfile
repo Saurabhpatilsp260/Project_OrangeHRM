@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        jdk 'jdk21'
+        jdk 'JDK-22'
         maven 'MVN_HOME'
     }
 
@@ -15,8 +15,6 @@ pipeline {
             steps {
                 bat '''
                     echo Branch: %GIT_BRANCH% Commit: %GIT_COMMIT%
-                    echo JAVA_HOME=%JAVA_HOME%
-                    java -version
                     mvn -version
                     if exist pom.xml (
                         mvn -B test
@@ -30,7 +28,10 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: '**/target/surefire-reports/*.xml,**/test-output/**,**/screenshots/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: '**/target/surefire-reports/*.xml', allowEmptyArchive: true
+            archiveArtifacts artifacts: '**/test-output/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: '**/screenshots/**', allowEmptyArchive: true
+            testng '**/target/surefire-reports/testng-results.xml,**/test-output/testng-results.xml'
         }
     }
 }
