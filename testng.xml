@@ -1,5 +1,5 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="OrangeHRM Cross-Browser Test Suite" parallel="tests" thread-count="3" verbose="1">
+<suite name="OrangeHRM Cross-Browser Test Suite" parallel="false" thread-count="1" verbose="1">
 
     <listeners>
         <listener class-name="com.orangehrm.listeners.TestListener"/>

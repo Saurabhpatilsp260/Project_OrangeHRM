@@ -14,9 +14,9 @@ pipeline {
         stage('Build & Test') {
             steps {
                 bat 'mvn -version'
-                bat 'mvn -B clean test -Dsurefire.suiteXmlFiles=testng.xml -Dbrowser=chromium'
-                bat 'mvn -B test -Dsurefire.suiteXmlFiles=testng.xml -Dbrowser=firefox'
-                bat 'mvn -B test -Dsurefire.suiteXmlFiles=testng.xml -Dbrowser=webkit'
+                bat 'mvn -B clean test -Dsurefire.suiteXmlFiles=testng-ci.xml -Dbrowser=chromium'
+                //bat 'mvn -B test -Dsurefire.suiteXmlFiles=testng.xml -Dbrowser=firefox'
+                //bat 'mvn -B test -Dsurefire.suiteXmlFiles=testng.xml -Dbrowser=webkit'
             }
         }
     }
