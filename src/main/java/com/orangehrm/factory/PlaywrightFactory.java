@@ -136,6 +136,7 @@ public final class PlaywrightFactory {
 
             Path statePath = AuthStateManager.ensureAuthState(browser, browserName, false);
             Page page;
+
             try {
                 page = openContextAndPage(browser, statePath, timeoutMs, navTimeoutMs);
             } catch (PlaywrightException e) {
@@ -186,7 +187,7 @@ public final class PlaywrightFactory {
         }
 
         BrowserType browserType = resolveBrowserType(playwright, browserName);
-        boolean headless = ConfigReader.getBoolean("headless", true);
+        boolean headless = ConfigReader.getBoolean("headless", false);
         double slowMo = ConfigReader.getDouble("slow.mo", 0);
 
         BrowserType.LaunchOptions launchOptions = new BrowserType.LaunchOptions()
