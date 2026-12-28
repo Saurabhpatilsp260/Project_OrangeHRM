@@ -1,0 +1,47 @@
+services:
+  mariadb:
+    image: mariadb:10.11
+    container_name: orangehrm-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass_change_me
+      MYSQL_DATABASE: orangehrm
+      MYSQL_USER: orangehrm
+      MYSQL_PASSWORD: orangehrm_pass_change_me
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-uroot", "-proot_pass_change_me"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - orangehrm-net
+
+  orangehrm:
+    image: orangehrm/orangehrm:latest
+    container_name: orangehrm-web
+    restart: unless-stopped
+    # Port 8081 avoids colliding with Jenkins on port 8080
+    ports:
+      - "8081:80"
+    environment:
+      ORANGEHRM_DATABASE_HOST: mariadb
+      ORANGEHRM_DATABASE_USER: orangehrm
+      ORANGEHRM_DATABASE_PASSWORD: orangehrm_pass_change_me
+      ORANGEHRM_DATABASE_NAME: orangehrm
+    volumes:
+      - orangehrm_data:/var/www/html
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - orangehrm-net
+
+volumes:
+  mariadb_data:
+  orangehrm_data:
+
+networks:
+  orangehrm-net:
+    driver: bridge
