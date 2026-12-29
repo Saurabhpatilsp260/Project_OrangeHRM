@@ -44,15 +44,15 @@ pipeline {
         }
     }
 
-    post {
-        success {
-            echo 'Pipeline succeeded!'
+        post {
+            success {
+                echo 'Pipeline succeeded!'
+            }
+            failure {
+                echo 'Pipeline failed. Check console output.'
+            }
+            always {
+                deleteDir()
+            }
         }
-        failure {
-            echo 'Pipeline failed. Check console output.'
-        }
-        always {
-            cleanWs() // Optional: cleans workspace after each run (requires Workspace Cleanup plugin)
-        }
-    }
 }
