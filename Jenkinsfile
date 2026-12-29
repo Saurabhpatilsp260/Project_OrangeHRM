@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'MVN_HOME'
+    }
+
     stages {
         stage('Build & Test') {
             steps {
@@ -11,13 +15,10 @@ pipeline {
 
     post {
         always {
-            // Publish native TestNG report (works whether tests pass or fail)
             testNG(
                 reportFilenamePattern: '**/testng-results.xml',
                 showFailedBuilds: true
             )
-
-            // Optional: save HTML reports (emailable-report.html / index.html) as downloadable artifacts
             archiveArtifacts artifacts: '**/surefire-reports/**, **/test-output/**', allowEmptyArchive: true
         }
         success {
