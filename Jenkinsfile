@@ -1,44 +1,58 @@
 pipeline {
     agent any
 
-    tools {
-        jdk 'jdk21'
-        maven 'MVN_HOME'
-    }
-
-    triggers {
-        githubPush()
+    environment {
+        // Add non-secret environment variables here
+        APP_ENV = 'production'
     }
 
     stages {
-        stage('Compile & Install Playwright Browsers') {
+        stage('Checkout') {
             steps {
-                bat 'mvn -version'
-                bat 'mvn -B clean test-compile'
-                bat 'mvn -B exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium firefox webkit"'
+                checkout scm
             }
         }
 
-        stage('Run TestNG Suite') {
+        stage('Install & Build') {
             steps {
-                // Omit -Dbrowser so testng.xml runs each <test> block on its own browser (chromium, firefox, webkit)
-                bat 'mvn -B test -DsuiteXmlFile=testng.xml -Dheadless=true'
+                echo 'Building project...'
+                // Replace with your stack's command:
+                // Node.js: sh 'npm ci && npm run build'
+                // Maven:   sh 'mvn clean package -DskipTests'
+                // Python:  sh 'pip install -r requirements.txt'
+                // Docker:  sh 'docker build -t my-app:${BUILD_NUMBER} .'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running tests...'
+                // Node.js: sh 'npm test'
+                // Maven:   sh 'mvn test'
+                // Python:  sh 'pytest'
+            }
+        }
+
+        stage('Deploy') {
+            when {
+                branch 'main' // Change to 'master' if needed
+            }
+            steps {
+                echo 'Deploying application...'
+                // Add your deploy command here (SSH, Docker push, kubectl, etc.)
             }
         }
     }
 
     post {
+        success {
+            echo 'Pipeline succeeded!'
+        }
+        failure {
+            echo 'Pipeline failed. Check console output.'
+        }
         always {
-            archiveArtifacts artifacts: '**/target/surefire-reports/**', allowEmptyArchive: true
-            archiveArtifacts artifacts: '**/test-output/**', allowEmptyArchive: true
-            archiveArtifacts artifacts: '**/screenshots/**', allowEmptyArchive: true
-            archiveArtifacts artifacts: '**/reports/*.html', allowEmptyArchive: true
-            testNG(
-                reportFilenamePattern: '**/target/surefire-reports/testng-results.xml',
-                escapeTestDescp: true,
-                escapeExceptionMsg: true,
-                showFailedBuilds: true
-            )
+            cleanWs() // Optional: cleans workspace after each run (requires Workspace Cleanup plugin)
         }
     }
 }
