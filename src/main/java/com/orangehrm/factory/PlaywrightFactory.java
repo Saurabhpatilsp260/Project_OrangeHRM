@@ -136,6 +136,7 @@ public final class PlaywrightFactory {
 
             Path statePath = AuthStateManager.ensureAuthState(browser, browserName, false);
             Page page;
+
             try {
                 page = openContextAndPage(browser, statePath, timeoutMs, navTimeoutMs);
             } catch (PlaywrightException e) {

@@ -366,9 +366,14 @@ public class PimTest {
         try {
             String suffixA = generateUniqueSuffix();
             String suffixB = generateUniqueSuffix();
+            String emailStamp = Long.toString(System.currentTimeMillis());
             String csvContent = Files.readString(VALID_CSV_PATH)
                     .replace("990101", "V" + suffixA)
-                    .replace("990102", "V" + suffixB);
+                    .replace("990102", "V" + suffixB)
+                    .replace("9000000001", "9000" + suffixA)
+                    .replace("9000000002", "9000" + suffixB)
+                    .replace("raj.kk@example.com", "raj.kk." + emailStamp + "." + suffixA + "@example.com")
+                    .replace("qq.ravi@example.com", "qq.ravi." + emailStamp + "." + suffixB + "@example.com");
             Files.writeString(tempCsv, csvContent);
 
             pimPage.openConfigurationOption("Data Import");

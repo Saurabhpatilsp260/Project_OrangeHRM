@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     tools {
+ main
         jdk 'JDK21'
         maven 'Maven3'
     }
@@ -69,12 +70,22 @@ pipeline {
                     def cmd = "mvn -B test -DsuiteXmlFile=${params.SUITE_XML} -Dheadless=${params.HEADLESS}${browserFlag}"
                     if (isUnix()) { sh cmd } else { bat cmd }
                 }
+
+        maven 'MVN_HOME'
+    }
+
+    stages {
+        stage('Build & Test') {
+            steps {
+                bat 'mvn clean test -DsuiteXmlFile=testng.xml'
+ main
             }
         }
     }
 
     post {
         always {
+ main
             junit allowEmptyResults: true, testResults: 'target/surefire-reports/junitreports/*.xml'
 
             // ExtentReportManager generates timestamped files; copy the latest to a fixed name for HTML Publisher
@@ -99,3 +110,19 @@ pipeline {
         }
     }
 }
+
+            testNG(
+                reportFilenamePattern: '**/testng-results.xml',
+                showFailedBuilds: true
+            )
+            archiveArtifacts artifacts: '**/surefire-reports/**, **/test-output/**', allowEmptyArchive: true
+        }
+        success {
+            echo 'Pipeline succeeded!'
+        }
+        failure {
+            echo 'Pipeline failed. Check TestNG Results or Console Output.'
+        }
+    }
+}
+ main

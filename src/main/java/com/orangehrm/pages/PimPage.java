@@ -386,10 +386,45 @@ public class PimPage {
         return page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Change Profile Picture"));
     }
 
+//    public PimPage uploadFile(Path filePath) {
+//        page.locator("input[type='file']").setInputFiles(filePath);
+//        return this;
+//    }
+
     public PimPage uploadFile(Path filePath) {
-        page.locator("input[type='file']").setInputFiles(filePath);
+        Path resolved = resolveUploadPath(filePath);
+        page.locator("input[type='file']").setInputFiles(resolved);
         return this;
     }
+
+    private Path resolveUploadPath(Path filePath) {
+        if (filePath == null) {
+            throw new IllegalArgumentException("Upload file path must not be null");
+        }
+        if (java.nio.file.Files.exists(filePath)) {
+            return filePath.toAbsolutePath().normalize();
+        }
+
+        String normalized = filePath.toString().replace('\\', '/');
+        String resourceSuffix = normalized.replaceFirst("^(?:.*[/\\\\])?src/test/resources/", "");
+
+        java.net.URL resourceUrl = getClass().getClassLoader().getResource(resourceSuffix);
+        if (resourceUrl != null) {
+            try {
+                Path fromClasspath = Path.of(resourceUrl.toURI());
+                if (java.nio.file.Files.exists(fromClasspath)) {
+                    return fromClasspath.toAbsolutePath().normalize();
+                }
+            } catch (Exception ignored) {
+                // Fall through to clear error below
+            }
+        }
+
+        throw new IllegalStateException(
+                "Upload file not found on disk or classpath: " + filePath.toAbsolutePath().normalize()
+        );
+    }
+
 
     public Locator dataImportHeading() {
         return page.locator(".orangehrm-main-title, h1, h2, h3, h4, h5, h6")
